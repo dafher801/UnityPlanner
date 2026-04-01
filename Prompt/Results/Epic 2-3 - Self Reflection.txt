@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 3(AIDecisionEngine)이 Entity 레이어로 지정되어 있으나, DecideAction 메서드는 핸드 강도·팟 오즈·성향 프로필을 종합하여 Fold/Check/Call/Raise를 결정하는 핵심 게임 로직이다. 규칙 4에 따르면 Entity는 '데이터와 데이터 자체의 규칙(예: 능력치가 0 미만이 되지 않도록 하는 처리)'을 정의하는 계층이며, '핵심 게임 로직(예: 데미지 계산, 아이템 사용 효과 적용)'은 Usecase에 해당한다. AI의 전략적 의사결정(임계값 비교, 블러프 확률 판정, 공격 성향 기반 Call/Raise 분기, 레이즈 금액 산출)은 명백히 핵심 게임 로직이므로 Entity 계층에 배치하는 것은 레이어 구조 원칙 위반이다.",
+      "solution": "AIDecisionEngine에서 CalcPotOdds·NormalizeHandStrength는 데이터 변환 유틸리티이므로 Entity에 유지할 수 있으나, DecideAction 메서드는 별도의 Usecase 레이어 태스크(예: AIDecisionUsecase)로 분리하여 Usecase 계층에 배치해야 한다. Usecase는 하위 계층인 Gateway·Entity만 참조하므로 AIPersonalityProfile(Entity)과 CalcPotOdds/NormalizeHandStrength(Entity)를 정상적으로 사용할 수 있다."
+    },
+    {
+      "problem": "Task 4(AIPlayerActionProvider)가 Gateway 레이어로 지정되어 있으면서, 내부에서 AIDecisionEngine.DecideAction을 호출하여 최종 액션과 금액을 결정한다. DecideAction이 올바르게 Usecase로 이동하면 Gateway가 Usecase를 참조하게 되어 레이어 참조 방향(View → Director → Usecase → Gateway → Entity)을 위반한다. Gateway는 Entity 이하만 참조할 수 있으므로, Gateway 내부에서 게임 로직(의사결정)을 직접 호출하는 현재 구조는 규칙 4에 부합하지 않는다.",
+      "solution": "AIPlayerActionProvider(Gateway)에서 의사결정 로직 호출을 제거하고, Gateway는 AI 성향 프로필·시드 등 설정 데이터를 보관하며 외부 요청에 대해 자신의 프로필/상태 정보를 제공하는 역할만 수행하도록 축소한다. 실제 AI 의사결정 흐름은 Director 또는 Usecase 계층에서 주도하도록 재설계한다. 예를 들어, Director가 AI 차례임을 인지하면 AIDecisionUsecase(Usecase)를 호출하고, 해당 Usecase가 Gateway(AIPlayerActionProvider)에서 프로필 정보를 가져와 Entity의 데이터 유틸리티(CalcPotOdds, NormalizeHandStrength)와 함께 액션을 결정하는 구조로 변경한다. 딜레이 적용 역시 Director 계층에서 처리하는 것이 적절하다."
+    }
+  ]
+}
+```

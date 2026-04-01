@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "ValidActionEvaluator(태스크 2)가 정의만 되어 있고, 에픽 내 어떤 태스크에서도 이를 호출하거나 게임 플로우에 연결하는 과정이 기술되어 있지 않다. 태스크 8의 의존성 조립 단계(1)에서도 ValidActionEvaluator는 언급되지 않으며, ActionRequestContext를 생성하여 HumanPlayerActionGateway.GetActionAsync()에 전달하는 주체가 불분명하다. ActionRequestContext는 이 에픽의 태스크 1에서 새로 정의되는 타입이므로, 기존 게임 플로우가 이를 자동으로 사용하고 있을 수 없다. 결과적으로 에픽 완료 시 '버튼 조작으로 한 핸드를 완료'하는 검증 목표를 달성할 수 없어 규칙 2(에픽 완료 시 해당 기능이 동작하는 상태)를 위반하며, 태스크 8의 설명만으로는 ValidActionEvaluator를 어떻게 연결해야 하는지 알 수 없으므로 규칙 3(태스크 설명만으로 작업 수행 가능)도 위반한다.",
+      "solution": "태스크 8의 의존성 조립 단계에 ValidActionEvaluator 인스턴스 생성을 추가하고, 게임 플로우(이전 에픽에서 구축된 핸드 진행 로직)가 플레이어 턴 시 ValidActionEvaluator.Evaluate()를 호출하여 ActionRequestContext를 생성한 뒤 IPlayerActionProvider.GetActionAsync(context)에 전달하도록 연결하는 절차를 태스크 8에 명시적으로 기술한다. 또는, 해당 연결 로직을 별도의 태스크로 분리하여 Usecase 또는 Director 계층에서 ValidActionEvaluator를 호출하는 코드를 작성하도록 한다."
+    },
+    {
+      "problem": "HumanInputUsecase(태스크 4)가 Usecase 계층으로 분류되어 있으나, 태스크 설명에 따르면 Gateway의 이벤트를 그대로 재발행하고 SubmitAction 호출을 그대로 전달하는 순수 패스스루(pass-through) 중재자에 불과하다. 규칙 4에서 Usecase 계층은 '핵심 게임 로직을 담당합니다(예: 데미지 계산, 아이템 사용 효과 적용)'로 정의되어 있으나, 이 클래스에는 어떠한 게임 로직(예: 제출된 액션이 ActionRequestContext의 허용 범위 내인지 검증, 레이즈 금액이 유효 범위 내인지 확인 등)도 포함되어 있지 않아 Usecase 계층의 정의와 맞지 않는다.",
+      "solution": "HumanInputUsecase의 SubmitAction 메서드에 핵심 게임 로직을 추가한다. 예를 들어, 현재 보관 중인 ActionRequestContext와 제출된 PlayerAction을 대조하여 유효성을 검증하는 로직(canRaise가 false인데 Raise 액션이 들어오면 예외 또는 거부, 레이즈 금액이 minRaiseTotal~maxRaiseTotal 범위 밖이면 거부 등)을 포함시켜 Usecase 계층의 정의('핵심 게임 로직')에 부합하도록 한다. 이렇게 하면 View의 버튼 비활성화에만 의존하지 않고 로직 레벨에서도 유효성이 보장된다."
+    }
+  ]
+}
+```

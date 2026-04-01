@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 8(NetworkStatusView, View 레이어)이 Rule 4의 레이어 참조 방향(View -> Director -> Usecase -> Gateway -> Entity)을 위반합니다. 설명에 따르면 View가 Awake()에서 PhotonConnectionGateway(Gateway 레이어)를 FindObjectOfType으로 직접 탐색하고, NetworkConnectionUsecase(Usecase 레이어)와 NetworkConnectionDirector(Director 레이어)를 직접 생성합니다. View 레이어는 Director 레이어만 참조해야 하며, Gateway나 Usecase를 직접 참조해서는 안 됩니다. 현재 View가 전 계층의 조립(Composition Root) 역할까지 겸하고 있어 레이어 분리 원칙이 무너집니다.",
+      "solution": "의존성 조립 책임을 View에서 분리해야 합니다. 별도의 Composition Root(예: 씬 부트스트래퍼 MonoBehaviour 또는 Task 9의 씬 구성 단계)에서 Gateway → Usecase → Director 순으로 인스턴스를 생성·주입하고, NetworkStatusView에는 Director만 외부에서 주입(public 메서드 또는 SerializeField 등)하도록 Task 8의 설명을 수정하십시오. 필요하다면 조립 전용 태스크를 하나 추가하되, View 태스크의 설명에서는 Director만 참조하는 것으로 변경해야 합니다."
+    },
+    {
+      "problem": "Task 3에서 정의한 NetworkConnectionInfo 엔티티는 RoomName(string), 현재 플레이어 수(int), 최대 플레이어 수(int) 필드를 포함하지만, Task 4의 INetworkConnectionGateway 인터페이스에는 이 방(Room) 관련 정보를 제공하는 속성이나 메서드가 전혀 없습니다. Task 6의 NetworkConnectionUsecase는 GetCurrentConnectionInfo()로 완전한 NetworkConnectionInfo를 반환해야 하지만, Gateway로부터 방 이름·플레이어 수·최대 플레이어 수를 얻을 수 없으므로 해당 태스크 설명만으로는 구현을 완료할 수 없습니다. 이는 Rule 3('태스크의 설명만으로 해당 작업을 진행할 수 있을 만큼 명확해야 한다')에 위배됩니다.",
+      "solution": "두 가지 방향 중 하나를 선택하여 수정하십시오. (A) Task 4의 INetworkConnectionGateway에 방 관련 정보를 반환하는 속성(예: string CurrentRoomName, int CurrentPlayerCount, int MaxPlayerCount 또는 Room 정보 조회 메서드)을 추가하고, Task 5의 구현에서 PhotonNetwork.CurrentRoom으로부터 해당 값을 제공하도록 보완합니다. (B) 이 에픽의 범위가 '마스터 서버 연결 확인'까지라면, Task 3의 NetworkConnectionInfo에서 방 관련 필드를 제거하고 연결 상태(NetworkConnectionState)만 보유하도록 축소한 뒤, 방 관련 데이터는 룸 관리 에픽에서 확장합니다."
+    }
+  ]
+}
+```

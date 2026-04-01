@@ -1,0 +1,10 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 9(BettingRoundUsecase)가 Usecase 레이어로 지정되어 있으나, 생성자 주입 의존성으로 명시된 ActionValidator(Usecase)와 PotManager(Usecase)는 동일한 Usecase 레이어에 속한다. 규칙 4에 따르면 '같은 레이어끼리도 참조하지 않습니다'라는 원칙에 위배된다. 또한 BettingRoundUsecase의 실제 역할은 플레이어 턴 순서 관리, 액션 수신→검증→적용 루프, 종료 조건 판별 등 흐름 제어 및 상태 머신에 해당하며, 이는 규칙 4의 Director 레이어 정의('Usecase와 View 간의 중재 및 흐름 제어를 담당합니다. 상태 머신이 여기에 속합니다.')에 부합한다.",
+      "solution": "Task 9(BettingRoundUsecase)의 layer를 'Usecase'에서 'Director'로 변경한다. Director 레이어는 하위 계층인 Usecase(ActionValidator, PotManager)와 Gateway(IPlayerActionProvider, IGameEventBroadcaster), Entity(GameState, BettingRoundResult 등)를 모두 참조할 수 있으므로, 현재 명시된 모든 의존성이 규칙 4의 참조 방향(View → Director → Usecase → Gateway → Entity)을 준수하게 된다."
+    }
+  ]
+}
+```

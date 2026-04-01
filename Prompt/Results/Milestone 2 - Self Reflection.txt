@@ -1,0 +1,22 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "마일스톤 2의 6개 에픽 모두에 태스크가 정의되어 있지 않다. 규칙 3에 따르면 '하나의 에픽은 하나 이상의 태스크로 구성'되어야 하며, 각 태스크는 원칙적으로 '하나의 소스 코드 파일에 대응'되고 '태스크의 설명만으로 해당 작업을 진행할 수 있을 만큼 명확'해야 한다. 또한 규칙 4에 따라 소스 코드 파일은 레이어 구조(Entity/Gateway/Usecase/Director/View)에 맞게 구성해야 하므로, 태스크 없이는 각 파일의 계층 배치와 구현 범위를 판단할 수 없어 실제 개발을 진행할 수 없다.",
+      "solution": "6개 에픽 각각에 대해 필요한 소스 코드 파일과 작업을 태스크 단위로 분해한다. 각 태스크에는 대응되는 소스 파일명, 해당 파일이 속하는 레이어(Entity/Gateway/Usecase/Director/View), 구현해야 할 내용에 대한 명확한 설명을 포함시켜 규칙 3·4를 충족시킨다."
+    },
+    {
+      "problem": "Epic 5의 설명에서 'LocalPlayerInputGateway는 Director가 RequestAction()을 호출하면 UI를 활성화하고'라고 기술되어 있다. 이는 Gateway 계층(LocalPlayerInputGateway)이 View 계층(액션 패널 UI)을 직접 참조·제어하는 구조이다. 규칙 4의 참조 방향(View → Director → Usecase → Gateway → Entity)에서 Gateway는 View보다 하위 계층이므로, 상위 계층인 View를 참조할 수 없다.",
+      "solution": "UI 활성화 책임을 Gateway에서 제거하고 View 계층으로 이동한다. ActionPanelView(View)가 IGameEventBroadcaster의 턴 시작 이벤트를 구독하여 로컬 유저의 턴이 시작되면 스스로 액션 패널을 활성화하도록 변경한다. LocalPlayerInputGateway는 View의 존재를 모르는 상태로 외부에서 액션이 제출되기를 비동기 대기만 하며(예: TaskCompletionSource를 보유하고 SubmitAction 메서드를 노출), View가 유저 선택 결과를 Gateway 방향으로 전달하는 상위→하위 단방향 흐름으로 Epic 5 설명을 재작성한다."
+    },
+    {
+      "problem": "Epic 1에서 정의하는 인터페이스(IPlayerActionProvider, IGameEventBroadcaster, IGameEventListener)와 DTO(PlayerAction, GameStateSnapshot 등)가 규칙 4의 5개 레이어 중 어느 계층에 배치되는지 명시되어 있지 않다. 'Director-Gateway 간', 'Director-View 간'이라는 표현은 두 계층 사이의 관계만 설명할 뿐, 해당 소스 파일이 어느 레이어에 위치해야 하는지를 결정할 수 없다. 규칙 4는 모든 소스 파일이 레이어 구조에 따라 구성되어야 한다고 명시하고 있으므로, 이 정보가 없으면 태스크 작성 및 구현 시 레이어 위반이 발생할 수 있다.",
+      "solution": "Epic 1의 설명에 각 인터페이스와 DTO의 레이어 소속을 명시한다. 예: IPlayerActionProvider는 Gateway 계층 인터페이스(Gateway에서 구현, 상위 계층에서 참조), IGameEventBroadcaster·IGameEventListener는 Director 계층 인터페이스(Director에서 구현·발행, View에서 구독), PlayerAction·GameStateSnapshot 등 DTO는 Entity 계층(순수 데이터 구조)으로 배치를 명시하여 후속 태스크의 소스 파일이 올바른 레이어에 위치할 수 있도록 한다."
+    },
+    {
+      "problem": "Epic 6의 부트스트래퍼는 '뷰 오브젝트를 씬에서 참조하여 IGameEventListener로 등록한다'고 기술되어 있다. 부트스트래퍼를 최상위 계층인 View에 배치할 경우, 같은 View 계층에 속하는 TableView·ActionPanelView 등을 직접 참조하게 되어 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙에 위배된다. View보다 하위 계층에 배치하면 상위 계층인 View를 참조하는 역방향 참조가 발생하여 역시 규칙 4를 위반한다.",
+      "solution": "부트스트래퍼는 View 계층에 배치하되, 다른 View 컴포넌트를 직접 참조·등록하지 않도록 설계를 변경한다. 부트스트래퍼는 Director·Gateway 계층의 객체만 생성·조립하고, 각 View 컴포넌트(TableView, ActionPanelView 등)는 자체 초기화(Awake/Start) 시점에 Director 계층의 IGameEventBroadcaster를 스스로 찾아 리스너로 자기 등록(self-registration)하는 패턴으로 변경하면, 부트스트래퍼와 다른 View 간의 동일 레이어 참조를 제거할 수 있다."
+    }
+  ]
+}
+```

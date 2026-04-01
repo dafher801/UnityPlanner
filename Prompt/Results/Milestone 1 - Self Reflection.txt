@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "에픽 6(GameRoundUsecase)이 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙을 위반합니다. GameRoundUsecase는 Usecase 계층에 배치되어 있으면서 동일 Usecase 계층의 HandEvaluator(에픽 3), BettingRoundUsecase(에픽 4), PotManager(에픽 5)를 직접 호출·조합합니다. 또한 GameRoundUsecase의 실제 역할은 PreFlop → Flop → Turn → River → Showdown이라는 페이즈 상태 머신을 통한 흐름 제어인데, 규칙 4에서 '상태 머신이 여기에 속합니다'라고 명시한 계층은 Director입니다. 이 상태로 마일스톤 1을 확정하면, 후행 마일스톤에서 Director·View 계층을 구현할 때 GameRoundUsecase를 Director로 이동·수정해야 하는 상황이 발생하여 규칙 1('후행 마일스톤을 수행하는 과정에서 선행 마일스톤에서 구현한 내용을 수정해야 하는 상황이 만들어지지 않도록')도 함께 위반하게 됩니다.",
+      "solution": "에픽 6의 GameRoundUsecase를 Director 계층으로 재분류합니다. Director는 하위 계층인 Usecase(HandEvaluator, BettingRoundUsecase, PotManager)와 Gateway(IGameStateRepository, IRandomSource, IGameEventBroadcaster)를 참조할 수 있으므로 레이어 규칙을 준수하게 됩니다. 에픽 이름을 'Director – 게임 라운드 오케스트레이션 및 승자 판정'으로 변경하고, 마일스톤 1의 description에도 Director 계층이 포함됨을 명시해야 합니다."
+    },
+    {
+      "problem": "모든 에픽(1~7)에 태스크가 정의되어 있지 않습니다. 규칙 3에 따르면 '하나의 에픽은 하나 이상의 태스크로 구성된다'이며, 각 태스크는 '원칙적으로 하나의 소스 코드 파일에 대응'되고 '태스크의 설명만으로 해당 작업을 진행할 수 있을 만큼 명확해야' 합니다. 현재 에픽의 description에 여러 소스 파일에 해당하는 내용이 혼재되어 있어, 이대로는 개별 작업을 할당하거나 진행할 수 없습니다.",
+      "solution": "각 에픽을 규칙 3·4(레이어 구조 원칙)에 따라 소스 파일 단위의 태스크로 분해합니다. 예를 들어 에픽 1은 Suit/Rank/Card 정의 파일, Deck 파일, PlayerData 파일, Pot 파일, HandRank/EvaluatedHand 파일, PlayerAction/BetAction 파일, GamePhase/RoundState 파일 등으로 나뉠 수 있고, 에픽 2는 각 인터페이스 파일과 각 구현체 파일로 나뉠 수 있습니다. 에픽마다 tasks 배열을 추가하여 태스크 id, 설명, 대응 소스 파일 경로를 명시해야 합니다."
+    }
+  ]
+}
+```

@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 11(GameRoundUsecase)은 Usecase 레이어로 지정되어 있으나, 같은 Usecase 레이어에 속하는 BlindPositionCalculator(Task 4), BlindPostingUsecase(Task 5), HoleCardDealingUsecase(Task 6), BettingRoundUsecase(Task 7), CommunityCardDealUsecase(Task 8), ShowdownUsecase(Task 9), ChipDistributionUsecase(Task 10)을 직접 호출·참조한다. 이는 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙을 위반한다. 또한 Task 11의 역할 자체가 여러 Usecase를 순서대로 호출하며 흐름을 제어하는 '오케스트레이션'인데, 규칙 4에서 Director 레이어의 정의가 'Usecase와 View 간의 중재 및 흐름 제어를 담당합니다. 상태 머신이 여기에 속합니다.'이므로, 기능적으로도 Usecase가 아닌 Director 계층에 해당한다.",
+      "solution": "Task 11(GameRoundUsecase)의 layer를 'Usecase'에서 'Director'로 변경한다. Director 계층은 하위의 Usecase, Gateway, Entity를 모두 참조할 수 있으므로 Task 4~10의 Usecase 클래스들과 Entity 데이터를 사용하는 현재 설계가 레이어 참조 규칙에 부합하게 된다."
+    },
+    {
+      "problem": "Task 11의 설명에서 생성자 주입 의존성으로 IPotManager를 명시하고 있고, Task 9(ShowdownUsecase)는 List<Pot> pots를 매개변수로 요구하지만, Task 11의 실행 흐름 (1)~(10) 어디에서도 IPotManager를 호출하여 사이드 팟을 계산·생성하는 단계가 기술되어 있지 않다. 규칙 3에 따르면 '태스크의 설명만으로 해당 작업을 진행할 수 있을 만큼 명확해야' 하는데, 개발자가 ShowdownUsecase에 전달할 List<Pot>을 어느 시점에 어떻게 구성해야 하는지 알 수 없어 구현이 불가능하다.",
+      "solution": "Task 11의 실행 흐름에 IPotManager를 사용하여 팟(메인 팟 및 사이드 팟)을 계산하는 단계를 명시적으로 추가한다. 예를 들어 각 베팅 라운드 종료 후 또는 쇼다운 직전에 'IPotManager를 호출하여 현재 베팅 상태를 기반으로 List<Pot>을 산출한다'는 단계를 삽입하고, 그 결과를 ShowdownUsecase.EvaluateShowdown의 pots 매개변수로 전달한다는 흐름을 명확히 기술한다."
+    }
+  ]
+}
+```

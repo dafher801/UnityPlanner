@@ -1,0 +1,22 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "태스크 1(NetworkGameEventData)이 Entity 계층에 배치되어 있으나, RegisterPhotonCustomTypes() 메서드에서 ExitGames.Client.Photon.PhotonPeer.RegisterType<T>()를 호출하도록 기술되어 있다. 이는 Entity 계층이 외부 네트워크 라이브러리(Photon)에 의존하는 것으로, 규칙 4의 'Entity: 데이터와 데이터 자체의 규칙을 정의합니다' 원칙에 위배된다. Entity는 순수 데이터 정의와 직렬화/역직렬화(BinaryWriter/BinaryReader)만 담당해야 하며, Photon 커스텀 타입 등록은 네트워크 I/O를 다루는 Gateway 계층의 책임이다.",
+      "solution": "태스크 1에서 RegisterPhotonCustomTypes() 메서드를 제거한다. Photon 커스텀 타입 등록 로직은 Gateway 계층에 해당하는 태스크 4(NetworkEventBroadcaster) 또는 별도의 Gateway 태스크에서 수행하도록 이관한다. Entity인 NetworkGameEventData.cs는 데이터 구조체 정의와 byte[] 기반 Serialize/Deserialize 메서드만 포함하도록 한정한다."
+    },
+    {
+      "problem": "태스크 3이 '기존 마일스톤 1·2에서 구현한 GameDirector.cs를 수정하여 IGameEventBroadcaster 및 IPlayerActionSubmitter 인터페이스를 구현한다'라고 명시하고 있다. 이는 규칙 1의 '후행 마일스톤을 수행하는 과정에서 선행 마일스톤에서 구현한 내용을 수정해야 하는 상황이 만들어지지 않도록 계획을 짜야 한다'에 직접적으로 위배된다. 선행 마일스톤의 소스 파일을 수정해야 하는 태스크가 후행 에픽에 포함되어 있다.",
+      "solution": "기존 GameDirector.cs를 직접 수정하는 대신, 새로운 파일 HostGameDirectorAdapter.cs(Director 계층)를 작성한다. 이 어댑터 클래스가 IGameEventBroadcaster와 IPlayerActionSubmitter를 구현하고, 내부적으로 기존 GameDirector를 감싸서 게임 진행 시점마다 대응하는 NetworkGameEventData 이벤트를 발행하며, SubmitAction 호출을 GameDirector의 기존 입력 처리 흐름에 위임하도록 한다. 이렇게 하면 선행 마일스톤의 GameDirector 코드를 수정하지 않는다."
+    },
+    {
+      "problem": "태스크 8(NetworkGameBootstrapper)이 Director 계층으로 분류되어 있으나, 'GameView, PlayerPanelView, BettingPanelView 등 View 오브젝트들을 씬에서 찾고', '각 View의 Initialize(IGameEventBroadcaster, IPlayerActionSubmitter) 호출'을 수행한다. 이는 Director가 View를 직접 참조하는 것으로, 규칙 4의 '참조 방향: View → Director → Usecase → Gateway → Entity'에 위배된다. Director 계층은 View 계층의 구체 타입을 알아서는 안 된다.",
+      "solution": "NetworkGameBootstrapper를 View 계층으로 이동한다. View 계층은 Director 이하 모든 계층을 참조할 수 있으므로, View 계층의 부트스트래퍼가 Director(GameDirector/RemoteGameDirector)와 Gateway(NetworkEventBroadcaster, NetworkActionSender 등)를 생성하고, 같은 계층의 View 컴포넌트에 IGameEventBroadcaster·IPlayerActionSubmitter를 주입하는 것은 참조 방향 위반이 아니다. 단, 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙이 있으므로, 부트스트래퍼 자체는 다른 View 컴포넌트와 기능적으로 독립된 초기화 전용 컴포넌트로 설계하거나, 레이어 외부의 컴포지션 루트로 명시한다."
+    },
+    {
+      "problem": "태스크 9가 '기존 마일스톤 2에서 구현한 View 컴포넌트(GameView, PlayerPanelView, BettingPanelView, CommunityCardsView 등)를 수정한다'라고 명시하고 있다. 이는 태스크 3과 동일하게 규칙 1의 '후행 마일스톤을 수행하는 과정에서 선행 마일스톤에서 구현한 내용을 수정해야 하는 상황이 만들어지지 않도록 계획을 짜야 한다'에 위배된다. 또한 에픽 설명에서는 '마일스톤 2의 View 코드를 그대로 재사용'한다고 명시하였으나 태스크에서는 수정을 요구하여, 에픽 설명과 태스크 내용 간에도 모순이 있다.",
+      "solution": "기존 View 파일을 직접 수정하지 않고, 새로운 어댑터/래퍼 View 파일을 작성한다. 예를 들어 NetworkGameView.cs, NetworkPlayerPanelView.cs, NetworkBettingPanelView.cs 등을 새로 만들어 IGameEventBroadcaster를 구독하고, 수신한 이벤트 데이터를 기존 View가 이해하는 형태로 변환하여 기존 View의 public 메서드를 호출하는 방식으로 구성한다. 이렇게 하면 기존 View 코드를 수정하지 않으면서도 네트워크 게임에서 동일한 화면을 재사용할 수 있다. 다만 이 접근이 현실적이려면 기존 View가 외부에서 호출 가능한 public 갱신 메서드를 노출하고 있어야 하므로, 마일스톤 2의 View 설계 시 이를 미리 고려하는 것이 이상적이다."
+    }
+  ]
+}
+```

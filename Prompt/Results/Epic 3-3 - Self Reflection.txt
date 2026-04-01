@@ -1,0 +1,22 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "태스크 5(RemotePlayerActionGateway, Gateway 레이어)가 태스크 4(PhotonEventRouter, Gateway 레이어)를 생성자에서 주입받아 직접 참조한다. 규칙 4에 '같은 레이어끼리도 참조하지 않습니다'라고 명시되어 있으므로, Gateway → Gateway 참조는 레이어 구조 원칙 위반이다.",
+      "solution": "PhotonEventRouter를 별도 Gateway로 두고 참조하는 대신, RemotePlayerActionGateway가 직접 IOnEventCallback을 구현하여 자신의 이벤트 코드(PlayerActionEventCode)만 독립적으로 처리하도록 수정한다. 즉, RemotePlayerActionGateway 내부에서 OnEnable/OnDisable 시 PhotonNetwork.AddCallbackTarget/RemoveCallbackTarget을 호출하고 OnEvent에서 자신의 코드만 분기하여 처리하면 PhotonEventRouter에 대한 의존이 제거된다."
+    },
+    {
+      "problem": "태스크 6(NetworkEventBroadcaster, Gateway 레이어) 역시 태스크 4(PhotonEventRouter, Gateway 레이어)를 생성자에서 주입받아 직접 참조한다. 위와 동일하게 같은 Gateway 레이어 간 참조이므로 규칙 4 위반이다.",
+      "solution": "NetworkEventBroadcaster도 자체적으로 IOnEventCallback을 구현하여 자신의 이벤트 코드(GameEventBroadcastCode)만 독립적으로 수신·처리하도록 수정한다. 이렇게 하면 PhotonEventRouter에 대한 의존이 제거되어 같은 레이어 참조가 해소된다."
+    },
+    {
+      "problem": "태스크 5, 6이 PhotonEventRouter에 의존하지 않게 되면 태스크 4(PhotonEventRouter)는 존재 의의가 사라진다. 중앙 라우팅 역할을 수행하는 클래스가 참조할 대상 없이 남게 되어 불필요한 태스크가 된다.",
+      "solution": "태스크 4(PhotonEventRouter)를 에픽에서 제거하고, 각 Gateway가 자체적으로 Photon 이벤트 수신을 처리하도록 한다. 이벤트 코드 상수(PlayerActionEventCode, GameEventBroadcastCode)는 별도 Entity 수준의 상수 클래스를 태스크로 추가하거나, 각 Gateway 내부에 상수로 정의하는 방식으로 대체한다."
+    },
+    {
+      "problem": "태스크 7(NetworkGatewayTestDirector, Director 레이어)이 MonoBehaviour를 상속한다. 규칙 4에서 Director는 '불가피한 경우가 아니면 MonoBehaviour 상속을 자제합니다'라고 명시되어 있다. 태스크 7의 목적인 '2초 후 전송, 3초 후 전송' 등의 타이밍 제어는 async/await(Task.Delay) 또는 CancellationToken 기반으로 구현 가능하므로 MonoBehaviour 상속이 불가피한 경우에 해당하지 않는다.",
+      "solution": "NetworkGatewayTestDirector를 일반 클래스로 변경하고, 타이밍 지연은 async Task 내에서 await Task.Delay를 사용하여 구현한다. 진입점(Start 역할)은 외부에서 호출하는 public async 메서드로 제공하고, 씬 태스크(태스크 8)에서 간단한 MonoBehaviour 부트스트래퍼가 이를 호출하도록 구성을 변경한다."
+    }
+  ]
+}
+```

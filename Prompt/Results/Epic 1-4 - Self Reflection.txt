@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 8(GameRoundUsecase.cs)이 Usecase 레이어로 분류되어 있으나, 실제 역할은 한 핸드의 전체 흐름(프리플롭→플롭→턴→리버→쇼다운)을 단계별로 제어하는 상태 머신/흐름 제어에 해당한다. 규칙 4에 따르면 '상태 머신이 여기에 속합니다'라고 명시된 Director 레이어의 책임이다. 또한 현재 Usecase 레이어인 GameRoundUsecase가 같은 Usecase 레이어의 DealerRotation, WinnerResolver, 그리고 이전 에픽의 BettingRoundUsecase, HandEvaluator, PotManager을 직접 참조하고 있어 '같은 레이어끼리도 참조하지 않습니다'라는 규칙 4를 위반한다.",
+      "solution": "Task 8(GameRoundUsecase.cs)의 레이어를 Usecase에서 Director로 변경한다. Director 레이어는 그 아래의 Usecase·Gateway·Entity 계층을 모두 참조할 수 있으므로, DealerRotation(Usecase), WinnerResolver(Usecase), BettingRoundUsecase(Usecase), HandEvaluator(Usecase), PotManager(Usecase) 및 IGameEventBroadcaster·IGameStateRepository·IRandomSource·IPlayerActionProvider(Gateway)를 합법적으로 참조할 수 있게 된다."
+    },
+    {
+      "problem": "Task 7(WinnerResolver.cs)이 Usecase 레이어로 분류되어 있으면서, 같은 Usecase 레이어에 속하는 HandEvaluator(에픽2)와 PotManager(에픽3)를 내부에서 직접 호출하고 있다. 설명에도 '이 클래스는 HandEvaluator(에픽2)와 PotManager(에픽3)에 의존한다'고 명시되어 있어, 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙을 위반한다.",
+      "solution": "WinnerResolver의 Resolve 메서드가 HandEvaluator와 PotManager를 내부에서 직접 호출하지 않도록 인터페이스를 변경한다. 구체적으로, Resolve 메서드의 파라미터로 사전에 평가된 핸드 결과(Dictionary<string, HandResult> 등)와 팟 분배 정보(PotManager의 DistributePots 결과)를 외부에서 주입받도록 시그니처를 재설계한다. HandEvaluator 호출과 PotManager 호출은 Director 레이어(GameRoundUsecase)의 쇼다운 단계에서 수행한 후, 그 결과를 WinnerResolver에 전달하는 구조로 변경한다. 이렇게 하면 WinnerResolver는 Entity·Gateway 계층의 데이터만으로 동작하는 순수 Usecase로 유지된다."
+    }
+  ]
+}
+```

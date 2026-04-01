@@ -1,0 +1,18 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 1(AIFillSettingsEntity)의 유효성 검사 규칙에 외부 런타임 상태가 포함되어 있다. 'maxAICount는 (10 - 현재 접속 인원 수) 이하로 제한되며'라는 규칙은 엔티티 자체의 데이터가 아닌 외부 상태(현재 접속 인원 수)에 의존한다. 규칙 4에서 Entity 레이어는 '데이터와 데이터 자체의 규칙'을 정의하며, 예시로 '능력치가 0 미만이 되지 않도록 하는 처리'와 같은 자기 완결적 규칙을 들고 있다. '현재 접속 인원 수'를 참조해야 판단 가능한 제약은 데이터 자체의 규칙이 아니라, 복수 데이터를 조합하는 비즈니스 규칙이므로 Usecase 레이어에서 처리해야 한다.",
+      "solution": "AIFillSettingsEntity에는 데이터 자체에 대한 불변 규칙만 남긴다(예: maxAICount는 0~8 범위, enableAIFill이 false이면 AI 수 0 고정). '현재 접속 인원 수를 고려하여 maxAICount를 상한 제한하는 로직'은 Task 5(AISlotAssignmentUsecase) 또는 별도 Usecase의 검증 로직으로 이동하여, Entity의 설정값과 현재 접속 인원 수를 함께 입력받아 판단하도록 수정한다."
+    },
+    {
+      "problem": "Task 6(MixedTableGameStartUsecase)의 책임이 Usecase 레이어에 적합하지 않다. 이 태스크는 좌석별 occupantType에 따라 구체적인 Gateway 구현체(네트워크 입력 게이트웨이, AIPlayerActionGateway)를 선택하여 Dictionary<seatIndex, IPlayerActionGateway>로 매핑하는 역할을 수행한다. 이는 '어떤 컴포넌트를 어떤 흐름에 연결할지 결정하는' 조립·흐름 제어 로직이며, 규칙 4에서 Director가 담당하는 'Usecase와 View 간의 중재 및 흐름 제어'에 해당한다. Usecase는 '핵심 게임 로직(예: 데미지 계산, 아이템 사용 효과 적용)'을 담당해야 하는데, Gateway 구현체 선택·매핑은 핵심 게임 로직이 아니다.",
+      "solution": "Task 6(MixedTableGameStartUsecase)을 제거하고, 해당 Gateway 매핑 로직을 Task 7(LobbyRoomDirector) 또는 Task 8(GameDirector)의 Director 레이어로 통합한다. Director는 이미 AISlotAssignmentUsecase의 결과(SeatSlotEntity 배열)를 받고 있으므로, 각 슬롯의 occupantType을 확인하여 Human이면 네트워크 Gateway를, AI이면 AIPlayerActionGateway를 직접 매핑하면 된다. Director는 Usecase와 Gateway를 모두 참조할 수 있으므로 레이어 규칙도 준수된다."
+    },
+    {
+      "problem": "Task 7(LobbyRoomDirector 수정), Task 8(GameDirector 수정), Task 10(SeatMapView 수정)이 '기존' 컴포넌트를 직접 수정하도록 기술되어 있다. 에픽 설명에서 '마일스톤 1에서 구현한 AIPlayerActionGateway'를 명시적으로 참조하고 있어 이 에픽은 마일스톤 1 이후에 위치함을 알 수 있다. 해당 '기존' Director 및 View가 선행 마일스톤에서 구현된 파일이라면, 규칙 1의 '후행 마일스톤을 수행하는 과정에서 선행 마일스톤에서 구현한 내용을 수정해야 하는 상황이 만들어지지 않도록 계획을 짜야 한다'는 원칙에 위배된다.",
+      "solution": "기존 Director와 View를 직접 수정하는 대신, 확장 가능한 구조로 태스크를 재설계한다. 예를 들어 (1) Task 7은 기존 LobbyRoomDirector를 수정하는 대신, AI 충원 흐름만 전담하는 새로운 AIFillDirector를 작성하여 기존 Director가 발행하는 이벤트를 구독하고 게임 시작 전 AI 할당 흐름을 독립적으로 처리하도록 한다. (2) Task 8도 기존 GameDirector를 수정하는 대신, 게이트웨이 매핑 주입을 담당하는 별도 MixedTableDirector를 작성하거나, 기존 GameDirector가 선행 마일스톤에서 이미 인터페이스 기반으로 게이트웨이를 주입받는 구조로 설계되어 있다면 그 확장 포인트를 활용한다는 전제를 명시한다. (3) Task 10은 기존 SeatMapView를 수정하는 대신, AI 라벨·배지를 오버레이하는 별도 AISeatOverlayView를 작성하여 RoomSeatMapGateway의 콜백을 직접 구독하도록 한다. 만약 이 에픽이 선행 마일스톤과 동일 마일스톤에 속한다면 이 문제는 해당되지 않으므로, 마일스톤 소속을 명확히 기술할 필요가 있다."
+    }
+  ]
+}
+```

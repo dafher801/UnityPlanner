@@ -1,0 +1,22 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Entity 레이어 내 동일 레이어 참조 위반 (규칙 4): HandState.cs(Entity)가 GamePhase.cs(Entity)의 GamePhase 타입과 외부 Entity인 Card 타입을 필드로 참조하고, GameEvent.cs(Entity)가 GamePhase.cs의 GamePhase, PlayerAction.cs의 PlayerAction, SidePot.cs의 PotCollection, 외부 Card 타입 등 최소 4개의 동일 레이어 파일을 참조한다. 규칙 4는 '같은 레이어끼리도 참조하지 않습니다'라고 명시하고 있으며, Entity는 최하위 계층이므로 참조 가능한 하위 계층이 존재하지 않아 각 파일이 자기 완결적이어야 하는데 이를 충족하지 못한다.",
+      "solution": "상호 참조가 발생하는 Entity 타입들을 하나의 파일(태스크)로 통합하여 파일 간 참조를 제거한다. 예를 들어 GamePhase, PlayerActionType, PlayerAction, BettingRoundState, HandState(PlayerHandStatus 포함)를 하나의 핵심 핸드 모델 파일로 합치고, SidePot·PotCollection은 자기 완결적이므로 별도 파일로 유지한다. GameEvent.cs는 통합된 핸드 모델과 PotCollection을 모두 참조하므로, 해당 타입들을 같은 파일에 포함시키거나 이벤트 필드를 프리미티브 타입(int phaseFrom, int phaseTo 등)으로 변경하여 의존을 제거하는 방안을 선택한다."
+    },
+    {
+      "problem": "Gateway 레이어 내 동일 레이어 참조 위반 (규칙 4): MockPlayerActionProvider.cs(Gateway)가 IPlayerActionProvider.cs(Gateway)를 구현하기 위해 참조하고, MockGameEventBroadcaster.cs(Gateway)가 IGameEventBroadcaster.cs(Gateway)를 구현하기 위해 참조한다. 인터페이스와 그 구현체가 모두 동일한 Gateway 레이어에 배치되어 있어 '같은 레이어끼리도 참조하지 않습니다' 원칙에 위배된다.",
+      "solution": "두 가지 방안 중 하나를 선택한다. (1) 각 인터페이스 파일에 해당 Mock 구현체를 함께 정의하여 파일 간 참조를 제거한다(IPlayerActionProvider.cs 안에 MockPlayerActionProvider 클래스를 포함). (2) Mock 구현체는 테스트 전용 유틸리티이므로 Gateway 레이어에서 분리하고, 시나리오 검증 태스크(Task 19)의 일부로 재구성하여 별도의 검증용 파일로 통합한다."
+    },
+    {
+      "problem": "Task 19(HandDirector 시나리오 검증)의 구현 명세 부족 (규칙 3 위반): layer가 'None'으로 지정되어 있고 소스 파일명(task 필드)이 일반 텍스트 설명이며, 3개의 시나리오를 실행하려면 코드 작성이 불가피함에도 어떤 파일을 생성해야 하는지, Unity 에디터에서 어떤 방식(PlayMode 테스트, MonoBehaviour 스크립트를 씬에 배치, Editor 스크립트 등)으로 실행하는지가 기술되지 않았다. 규칙 3은 '태스크의 설명만으로 해당 작업을 진행할 수 있을 만큼 명확해야 한다'고 요구하며, '소스 코드가 필요한 경우에는 레이어 구조 원칙에 따라 소스 파일의 구조를 구성해야 한다'고 명시하고 있다.",
+      "solution": "구체적인 소스 파일명(예: HandDirectorTestRunner.cs)을 task 필드에 지정하고, 적절한 레이어를 부여한다(예: View 레이어의 MonoBehaviour로 씬에 배치하여 Play 모드에서 실행). 또한 각 시나리오별로 MockPlayerActionProvider에 주입할 스크립트 큐의 구체적인 액션 시퀀스, HandState 초기 설정값(플레이어 수, 칩 스택, 블라인드 금액 등), 쇼다운 시나리오에서 사용할 핸드 랭킹 데이터, 그리고 검증할 이벤트의 기대 순서·타입·값을 명시하여 작업자가 별도 판단 없이 착수할 수 있도록 한다."
+    },
+    {
+      "problem": "Task 16(HandDirector.cs)에서 쇼다운 시 핸드 랭킹 주입 메커니즘 미명시 (규칙 3 위반): 설명에 '핸드 랭킹(외부에서 주입된 결과 사용)'이라고만 기술되어 있으나, 해당 핸드 랭킹을 어떤 형태로 주입받는지(생성자에 인터페이스 추가, RunHandAsync 메서드 파라미터, Func 델리게이트 등)가 특정되지 않았다. PotDistributionUsecase.DistributePots는 Dictionary<int, int> handRankBySeat를 요구하므로 HandDirector가 이 데이터를 어디서 얻는지가 구현의 핵심인데, 태스크 설명만으로는 설계 결정을 내릴 수 없다.",
+      "solution": "HandDirector의 생성자 또는 RunHandAsync 메서드 시그니처에 핸드 랭킹을 제공할 인터페이스(예: IHandEvaluator)나 델리게이트(예: Func<HandState, Dictionary<int, int>>)를 명시적으로 기술한다. 해당 인터페이스가 필요하다면 별도 태스크로 분리하여 레이어와 메서드 시그니처를 정의하고, HandDirector 태스크 설명에서 이를 주입받아 쇼다운 단계에서 호출하는 흐름을 구체적으로 서술한다."
+    }
+  ]
+}
+```

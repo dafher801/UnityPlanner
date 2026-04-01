@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "태스크 10(TableViewDirector)은 Director 계층으로 분류되어 있으나, SerializeField 또는 Initialize()를 통해 TableLayoutManager, CommunityCardsView, LocalHoleCardsView, PotDisplayView, CardAnimationService, ChipAnimationService 등 View 계층 컴포넌트를 직접 참조하고 그 메서드를 호출한다. 규칙 4의 참조 방향(View → Director → Usecase → Gateway → Entity)에 따르면 Director는 자신보다 아래 계층(Usecase, Gateway, Entity)만 참조할 수 있으며, 상위 계층인 View를 참조하는 것은 역방향 의존에 해당한다. 또한 Director 계층의 정의에 '렌더링이나 UI를 직접 다루지 않으며'라고 명시되어 있으나, 이 태스크는 PlayerSlotView.UpdatePlayerInfo, CommunityCardsView.RevealFlop 등 UI 갱신 메서드를 직접 호출하고 있어 해당 원칙도 위반한다.",
+      "solution": "TableViewDirector가 View 컴포넌트를 직접 참조·호출하는 구조를 제거한다. 대신 TableViewDirector는 IGameEventBroadcaster로부터 수신한 게임 이벤트를 가공하여 C# event, 콜백, 또는 Director 계층에 정의된 인터페이스(예: ITableViewEvent)를 통해 상태 변경을 노출하도록 변경한다. 각 View 컴포넌트(PlayerSlotView, CommunityCardsView, PotDisplayView 등)가 TableViewDirector를 구독(View → Director)하여 스스로 UI를 갱신하는 구조로 의존 방향을 역전시킨다. 이벤트 큐 기반 애니메이션 순차 처리 로직은 Director에 유지하되, 실제 애니메이션 실행은 View 측 구독자가 이벤트 수신 시 자체적으로 수행하도록 한다."
+    },
+    {
+      "problem": "View 계층 내 다수의 태스크가 동일 View 계층의 다른 태스크를 직접 참조하고 있어 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙을 위반한다. 구체적으로: 태스크 2(CardView, View)가 태스크 1(CardSpriteDatabase, View)을 SerializeField로 참조, 태스크 3(PlayerSlotView, View)이 태스크 2(CardView, View)를 참조, 태스크 4(TableLayoutManager, View)가 태스크 3(PlayerSlotView, View) 배열을 참조, 태스크 5(CommunityCardsView, View)가 태스크 2(CardView, View) 배열을 참조, 태스크 6(LocalHoleCardsView, View)가 태스크 2(CardView, View)를 참조, 태스크 8(CardAnimationService, View)가 태스크 2(CardView, View)를 파라미터 타입으로 참조하고 있다.",
+      "solution": "먼저 태스크 1(CardSpriteDatabase)은 Rank·Suit 키로 Sprite 데이터를 조회·반환하는 역할이므로 Gateway 계층(데이터를 가져오거나 저장하는 계층)으로 재분류한다. 이렇게 하면 View → Gateway 참조가 되어 CardView의 CardSpriteDatabase 참조가 합법적 하향 참조가 된다. 나머지 View 간 참조는 다음과 같이 해소한다: (1) CardView의 기능(Image 스프라이트 설정·공개 상태 관리)을 독립 태스크가 아닌 각 소비자 View(PlayerSlotView, CommunityCardsView, LocalHoleCardsView) 내부에 인라인으로 통합하거나, (2) CardView를 View가 아닌 별도 유틸리티/공용 컴포넌트로 재정의하여 View 계층 태스크에서 제외하고, 각 View가 Image 컴포넌트를 직접 조작하는 방식으로 변경한다. (3) CardAnimationService는 CardView 타입 대신 Transform, Image 등 Unity 기본 타입을 파라미터로 받도록 시그니처를 변경한다. (4) TableLayoutManager와 PlayerSlotView 간 참조는, TableLayoutManager가 PlayerSlotView 타입이 아닌 자식 Transform 배열만 보유하고, 좌표 배치만 담당하도록 역할을 축소하거나, 두 태스크를 하나의 태스크로 병합하여 단일 파일 내에서 처리하는 방안을 검토한다."
+    }
+  ]
+}
+```

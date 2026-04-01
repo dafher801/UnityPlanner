@@ -1,0 +1,20 @@
+<request>
+현재는 프로젝트 전체 계획을 마일스톤 단위로 분할하는 단계입니다. <rule> 섹션의 규칙과 reference를 참고하여, 프로젝트 요구사항을 마일스톤 단위로 분할하세요.
+</request>
+
+<json_format>
+아래 JSON 형식으로 출력하십시오. JSON 외의 텍스트는 포함하지 마십시오.
+{
+  "project": [
+    {
+      "id": 1,
+      "milestone": <<<마일스톤 이름>>>,
+      "description": <<<마일스톤 설명>>>
+    }, ...
+  ]
+}
+</json_format>
+
+<reference>
+{REFERENCE}
+</reference>

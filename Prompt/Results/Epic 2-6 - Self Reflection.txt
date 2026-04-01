@@ -1,0 +1,18 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "태스크 7(HandTransitionUsecase)은 Usecase 레이어로 분류되어 있으나, 같은 Usecase 레이어인 PlayerEliminationUsecase·DealerRotationUsecase·SessionEndCheckUsecase를 의존성으로 직접 참조하고 있다. 이는 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙을 위반한다.",
+      "solution": "HandTransitionUsecase의 역할은 여러 Usecase를 정해진 순서대로 호출하는 '흐름 제어'이므로, 이를 Director 레이어로 승격시키거나(예: HandTransitionDirector), 혹은 별도 클래스를 만들지 않고 태스크 8(GameSessionDirector) 내부에 해당 호출 순서를 직접 인라인하여 Director가 세 Usecase를 개별적으로 호출하도록 재설계한다."
+    },
+    {
+      "problem": "태스크 8(GameSessionDirector)은 Director 레이어로 분류되어 있으나, 에픽 4의 HandFlowDirector(역시 Director 레이어)를 의존성으로 직접 참조하고 있다. 이는 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙을 위반한다.",
+      "solution": "GameSessionDirector가 HandFlowDirector를 직접 참조하는 대신, HandFlowDirector의 기능을 추상화한 인터페이스(예: IHandFlowRunner)를 Usecase 이하 레이어에 정의하고 HandFlowDirector가 이를 구현하게 하여 GameSessionDirector는 인터페이스에만 의존하도록 하거나, 두 Director를 하나로 병합하여 단일 Director가 핸드 흐름과 세션 생명주기를 모두 관리하도록 재설계한다."
+    },
+    {
+      "problem": "태스크 9(GameSessionBootstrapper)는 Director 레이어로 분류되어 있으나, 내부에서 BoardView·PlayerSeatView·BettingUIView·PotUIView·GameResultUIView 등 View 레이어 객체를 인스턴스화하고 바인딩하고 있다. 참조 방향은 View → Director이므로 Director가 View를 참조하는 것은 상위 레이어 역참조에 해당하며, 규칙 4의 '각 계층은 그 아래의 계층만으로 구현 가능해야 한다' 원칙을 위반한다. 또한 같은 Director 레이어인 GameSessionDirector·HandFlowDirector를 생성·참조하므로 동일 레이어 참조 금지 원칙도 위반한다.",
+      "solution": "GameSessionBootstrapper를 View 레이어로 재분류한다. View는 최상위 계층이므로 Director·Usecase·Gateway·Entity를 모두 참조할 수 있어 Composition Root 역할을 수행할 수 있다. 씬에 미리 배치된 다른 View 컴포넌트들은 SerializeField로 Inspector에서 할당받되, 코드 내에서 View 객체를 직접 new/Instantiate 하는 부분은 각 View가 자체적으로 씬에 존재하고 Bootstrapper는 Director 이하 객체의 생성·연결만 담당하도록 분리한다. 각 View는 자신의 Awake/Start에서 Bootstrapper 또는 Director를 찾아 스스로 바인딩하는 방식(View → Director 방향)으로 전환하면 동일 레이어 참조 문제도 해소된다."
+    }
+  ]
+}
+```

@@ -1,0 +1,21 @@
+<request>
+현재는 각각의 마일스톤을 에픽 단위로 분할하는 단계입니다. <rule> 섹션의 규칙과 reference를 참고하여, 마일스톤 {MILESTONE_NUM}을 에픽 단위로 분할하세요.
+</request>
+
+<json_format>
+아래 JSON 형식으로 출력하십시오. JSON 외의 텍스트는 포함하지 마십시오.
+{
+  "id": {MILESTONE_NUM},
+  "description": {MILESTONE_DESCRIPTION},
+  "milestone": [
+    {
+      "id": 1,
+      "epic": <<<에픽 이름>>>,
+      "description": <<<에픽 설명>>>
+    }, ...
+  ]
+}
+</json_format>
+
+<reference>
+</reference>

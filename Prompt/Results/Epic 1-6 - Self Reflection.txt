@@ -1,0 +1,10 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "태스크 4(PotManager, Usecase)의 설명에 'PotCalculator를 호출하여'라고 명시되어 있다. 태스크 3(PotCalculator) 역시 Usecase 계층으로 지정되어 있으므로, 같은 Usecase 레이어 간의 참조가 발생한다. 이는 규칙 4의 '같은 레이어끼리도 참조하지 않습니다' 원칙에 위배된다.",
+      "solution": "태스크 3(PotCalculator)과 태스크 4(PotManager)를 하나의 Usecase 태스크(PotManager.cs)로 병합한다. 팟 분할 알고리즘은 PotManager 내부의 private 메서드로 구현하여, 별도의 Usecase 클래스 간 참조가 일어나지 않도록 한다. 이에 따라 태스크 5(PotCalculatorTests)와 태스크 6(PotManagerTests)도 하나의 테스트 태스크(PotManagerTests.cs)로 통합하여, 기존 두 테스트가 검증하던 모든 시나리오(단일 팟, 사이드 팟 분할, 복합 올인, 누적·병합, Reset, GetTotalPotAmount 등)를 PotManager의 공개 메서드를 통해 검증하도록 수정한다."
+    }
+  ]
+}
+```

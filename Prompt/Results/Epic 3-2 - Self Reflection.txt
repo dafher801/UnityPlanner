@@ -1,0 +1,22 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "태스크 4(LobbyUsecase)의 BuildRoomInfoList 메서드가 Photon.Realtime.RoomInfo라는 외부 라이브러리 타입을 직접 매개변수로 받고 있다. 규칙 4에 따르면 Usecase는 '그 아래의 계층(Gateway, Entity)만으로 구현 가능해야' 하며, Photon 외부 라이브러리 타입은 Gateway 계층에서 캡슐화해야 할 대상이다. Usecase가 Photon 타입에 직접 의존하면 레이어 분리 원칙이 무너진다. 또한 태스크 3(Gateway)에서 이미 'RoomInfo 리스트를 이벤트로 발행'한다고 기술하면서, 태스크 5(Director)에서는 다시 'Usecase.BuildRoomInfoList로 변환'한다고 기술하여 변환 책임이 Gateway와 Usecase에 중복·모순되어 있다.",
+      "solution": "BuildRoomInfoList 로직(Photon.Realtime.RoomInfo → Entity RoomInfo 변환 및 제거된 룸 필터링)을 태스크 3(PhotonLobbyGateway)의 내부 책임으로 이전하여, Gateway가 이벤트를 발행할 때 이미 Entity RoomInfo 리스트로 변환된 결과를 제공하도록 한다. 태스크 4의 LobbyUsecase에서는 BuildRoomInfoList 메서드를 제거하거나, 필요하다면 Entity RoomInfo 리스트를 받아 추가적인 비즈니스 필터링(예: 정렬, 검색)만 수행하도록 시그니처를 List<RoomInfo>로 변경한다. 태스크 5의 흐름 기술도 'Gateway의 Entity RoomInfo 리스트 이벤트 → (선택적) Usecase 필터링 → View 갱신' 순서로 수정한다."
+    },
+    {
+      "problem": "태스크 5(LobbyDirector)가 LobbyPanelView, RoomPanelView 등 View 계층 클래스를 직접 참조하여 메서드를 호출(RefreshRoomList, RefreshPlayerList, 활성/비활성 전환, SetHostMode 등)하고 있다. 규칙 4의 참조 방향은 'View -> Director -> Usecase -> Gateway -> Entity'이며, '각 계층은 그 아래의 계층만으로 구현 가능해야' 한다. Director 아래에는 Usecase, Gateway, Entity만 있고, View는 Director의 상위 계층이므로 Director가 View를 직접 참조하는 것은 레이어 참조 방향 위반이다.",
+      "solution": "LobbyDirector에서 View 타입에 대한 직접 참조를 모두 제거한다. 대신 Director가 C# event 또는 Action(예: Action<List<RoomInfo>> OnRoomListUpdated, Action<List<RoomPlayerInfo>> OnPlayerListUpdated, Action<bool> OnRoomPanelToggled 등)을 선언하고, View 측에서 Director의 이벤트를 구독하여 스스로 갱신하는 구조로 변경한다. View가 Director를 참조(View -> Director)하여 이벤트를 구독하고 사용자 입력 시 Director의 공개 메서드를 호출하는 방식으로 통신한다. 태스크 5의 설명에서 View 클래스명을 직접 언급하는 부분을 모두 이벤트 발행 형태로 재기술하고, 태스크 6·8의 View 스크립트 설명에 Director 구독 및 호출 로직을 추가해야 한다."
+    },
+    {
+      "problem": "태스크 5(LobbyDirector)의 (8)번 항목에서 'PhotonNetwork.LoadLevel로 인게임 씬 전환'이라고 기술하여 Director가 Photon 외부 라이브러리 API를 직접 호출하고 있다. Director 계층이 Photon에 직접 의존하게 되면 Gateway 계층의 외부 시스템 캡슐화 역할이 무의미해지며, 규칙 4의 레이어 구조 원칙(외부 I/O는 Gateway 담당)에 위반된다.",
+      "solution": "씬 전환 기능을 태스크 3(PhotonLobbyGateway)에 LoadGameScene(string sceneName) 등의 메서드로 추가하여 PhotonNetwork.LoadLevel 호출을 Gateway 내부에 캡슐화한다. 태스크 5의 (8)번 항목은 'Gateway.LoadGameScene 호출'로 수정하여 Director가 Gateway를 통해 씬 전환을 요청하도록 변경한다."
+    },
+    {
+      "problem": "태스크 6(LobbyPanelView)이 태스크 7(RoomListItemView)을, 태스크 8(RoomPanelView)이 태스크 9(RoomPlayerItemView)를 직접 참조하여 프리팹을 동적 생성·관리하고 있다. 규칙 4에 '같은 레이어끼리도 참조하지 않습니다'라고 명시되어 있으므로, 동일 View 계층 내에서 구체 타입을 직접 참조하는 것은 위반이다.",
+      "solution": "방법 A: RoomListItemView와 RoomPlayerItemView를 독립 태스크/파일이 아닌, 각각 LobbyPanelView와 RoomPanelView 내부의 private/nested 클래스 또는 같은 파일 내 헬퍼로 통합하여 하나의 View 단위로 취급한다. 방법 B: 부모 View가 자식 아이템의 구체 타입을 참조하지 않도록, Director가 아이템 데이터를 부모 View에 전달하면 부모 View는 프리팹을 GameObject로만 생성하고 GetComponent 없이 자식 오브젝트의 Text/Image 등 Unity 기본 컴포넌트만 직접 설정하는 구조로 변경한다. 프로젝트 상황에 맞는 방법을 선택하되, 같은 레이어의 별도 파일 간 직접 참조를 제거해야 한다."
+    }
+  ]
+}
+```

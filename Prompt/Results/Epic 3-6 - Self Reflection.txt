@@ -1,0 +1,22 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 6(DisconnectionFlowDirector, Director 레이어)이 'View에 알림을 요청한다', '각 상황에 맞는 View 메서드를 호출하여 사용자에게 안내 메시지를 표시한다'라고 기술하고 있다. 참조 방향은 View -> Director이므로 View가 Director를 참조하는 것이 맞으며, Director가 View를 직접 호출하는 것은 상위 레이어를 참조하는 역방향 위반이다.",
+      "solution": "DisconnectionFlowDirector는 View를 직접 호출하지 않도록 수정한다. Director는 상태 변경이나 C# event/Action을 노출하고, View(DisconnectionNotificationView, SpectatorOverlayView)가 Director의 이벤트를 구독하여 스스로 표시/숨김을 결정하는 구조로 기술을 변경해야 한다."
+    },
+    {
+      "problem": "Task 5(HostMigrationUsecase, Usecase 레이어)이 'Photon CustomProperties에서 복원하는 로직을 포함한다'라고 기술하고 있다. Photon CustomProperties 접근은 네트워크 데이터 I/O에 해당하므로 Gateway 레이어의 책임이다. Usecase가 Photon API를 직접 사용하는 것은 레이어 구조 원칙 위반이다.",
+      "solution": "Photon CustomProperties에서 GameState를 읽어오는 책임을 별도의 Gateway 태스크(예: GameStateSnapshotGateway)로 분리하거나 기존 PhotonDisconnectionGateway에 해당 기능을 추가한다. HostMigrationUsecase는 Gateway로부터 전달받은 GameState 데이터를 기반으로 게임 속행 여부를 판단하는 순수 로직만 포함하도록 수정한다."
+    },
+    {
+      "problem": "Task 8(SpectatorOverlayView, View 레이어)이 '기존 베팅 액션 버튼(Fold, Check, Call, Raise 등)을 비활성화하거나 숨긴다'라고 기술하고 있다. 베팅 액션 버튼은 기존 게임 View(다른 에픽에서 구현된 View)에 속하는 UI 요소이므로, SpectatorOverlayView가 이를 직접 제어하면 같은 레이어(View) 간 참조가 발생하여 '같은 레이어끼리도 참조하지 않습니다' 규칙에 위반된다.",
+      "solution": "SpectatorOverlayView는 관전 배너 표시와 AI 대체 플레이 표시 등 자신의 고유 UI만 담당하도록 한다. 기존 베팅 액션 버튼의 비활성화/숨기기는 Director가 기존 게임 View에 별도로 상태를 전달(이벤트 등)하여 해당 View 스스로 처리하도록 구조를 변경해야 한다."
+    },
+    {
+      "problem": "Task 3(DisconnectedPlayerReplacementUsecase, Usecase 레이어)이 '이미 존재하는 AI 의사결정 인터페이스를 활용하여 해당 좌석의 턴이 오면 AI가 액션을 수행하도록 연결하는 메서드를 제공한다'라고 기술하고 있다. AI 의사결정은 핵심 게임 로직(베팅 액션 결정)에 해당하여 Usecase 레이어에 속할 가능성이 높으며, 이 경우 같은 Usecase 레이어 간 참조가 발생하여 '같은 레이어끼리도 참조하지 않습니다' 규칙에 위반된다.",
+      "solution": "DisconnectedPlayerReplacementUsecase는 AI 의사결정 인터페이스를 직접 참조하지 않도록 한다. 해당 좌석을 AI 대체 상태로 표시(플래그 설정)하는 것까지만 Usecase의 책임으로 하고, AI 대체 플래그가 켜진 좌석의 턴에 AI 의사결정 Usecase를 호출하는 흐름 제어는 Director가 중재하도록 역할을 재분배한다."
+    }
+  ]
+}
+```

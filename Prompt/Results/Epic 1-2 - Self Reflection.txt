@@ -1,0 +1,14 @@
+```json
+{
+  "feedback": [
+    {
+      "problem": "Task 2(HandEvaluation, Entity)가 Task 1(HandRank, Entity)을 필드 타입으로 참조한다. 규칙 4는 '같은 레이어끼리도 참조하지 않습니다'라고 명시하고 있으므로, Entity → Entity 참조는 레이어 구조 원칙 위반이다.",
+      "solution": "Task 1(HandRank enum)과 Task 2(HandEvaluation)를 하나의 태스크·하나의 소스 파일(예: HandEvaluation.cs)로 병합한다. HandRank enum을 HandEvaluation과 같은 파일 안에 정의하면 동일 레이어 간 크로스 파일 참조가 사라져 규칙 4를 충족한다."
+    },
+    {
+      "problem": "Task 5(HandEvaluator, Usecase)가 Task 3(CombinationUtil, Usecase)과 Task 4(FiveCardClassifier, Usecase)를 직접 호출한다. 세 파일 모두 Usecase 레이어이므로 같은 레이어 간 참조에 해당하며, 규칙 4 위반이다.",
+      "solution": "방법 A — Task 3·4·5를 하나의 태스크·파일(HandEvaluator.cs)로 통합하고, 조합 생성 로직과 5장 분류 로직을 내부 private 메서드로 포함시킨다. 이렇게 하면 Usecase 레이어 내 파일 간 참조가 제거된다. 방법 B — CombinationUtil은 순수 데이터 조합 유틸이므로 Entity 레이어로 이동하고, FiveCardClassifier도 '카드 데이터 자체의 분류 규칙'으로 보아 Entity 레이어로 이동한 뒤 하나의 파일로 합친다. 그러면 HandEvaluator(Usecase)는 하위 레이어(Entity)만 참조하게 되어 규칙 4를 충족한다."
+    }
+  ]
+}
+```
